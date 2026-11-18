@@ -137,7 +137,34 @@ window.Site = (function () {
     return parseFloat(t) * (/ms$/.test(t) ? 1 : 1000) || 0;
   }
 
+  // ----- Animated GIFs -----
+
+  var GIF = /\.gif$/i;
+
+  // How long one play of a GIF lasts, in ms, read from the file: every frame stores its own delay
+  // (hundredths of a second, in the bytes 21 F9 04 <flags> <delay low> <delay high>).
+  // Browsers show delays under 0.02s as 0.1s, so this does the same. Resolves 0 if it can't tell.
+  var gifLengths = {};
+  function gifLength(src) {
+    if (!gifLengths[src]) {
+      gifLengths[src] = fetch(src).then(function (r) { return r.arrayBuffer(); }).then(function (buf) {
+        var b = new Uint8Array(buf), total = 0;
+        for (var k = 0; k + 5 < b.length; k++) {
+          if (b[k] === 0x21 && b[k + 1] === 0xF9 && b[k + 2] === 0x04) {
+            var d = b[k + 4] | (b[k + 5] << 8);
+            total += d < 2 ? 10 : d;
+            k += 7;
+          }
+        }
+        return total * 10;
+      }).catch(function () { return 0; });
+    }
+    return gifLengths[src];
+  }
+
   // ----- Gallery: cycles by itself, arrows show on hover -----
+  // Photos show for --gallery-time and are cropped to the box. A GIF shows whole (class "whole")
+  // and stays up for one full play, starting from its first frame each time it comes round.
 
   // focus (optional, from an about.md): { "file name": "x% y%" } aims a photo's crop in the box,
   // e.g. "50% 75%" shows more of the bottom of a tall photo. Without it, the middle shows.
@@ -154,7 +181,7 @@ window.Site = (function () {
         s.preload = 'metadata';
         s.src = src;
       } else {
-        s = el('img', 'slide');
+        s = el('img', GIF.test(src) ? 'slide whole' : 'slide');
         s.src = src;
         s.alt = alt + ' (photo ' + (i + 1) + ')';
         s.loading = 'lazy';
@@ -167,20 +194,27 @@ window.Site = (function () {
     var count = el('span', 'gcount');
     box.appendChild(count);
 
-    var i = 0, timer = null, paused = false;
+    var i = 0, timer = null, paused = false, hold = [], plays = 0;
     function show(n) {
       slides[i].classList.remove('on');
       if (slides[i].pause) slides[i].pause();
       i = (n + slides.length) % slides.length;
       slides[i].classList.add('on');
       if (slides[i].play) slides[i].play().catch(function () {});
+      if (GIF.test(media[i]) && slides.length > 1) {
+        var j = i;
+        slides[j].src = media[j] + '#' + (++plays);           // a new address restarts the GIF at frame 1
+        gifLength(media[j]).then(function (ms) { hold[j] = ms; if (i === j) tick(); });
+      }
       count.textContent = slides.length > 1 ? (i + 1) + '/' + slides.length : '';
     }
     function tick() {
       clearTimeout(timer);
       if (slides.length < 2 || reduced) return;
-      // only moves while it's on the page (hidden entries wait) and not hovered
-      timer = setTimeout(function () { if (!paused && box.isConnected) show(i + 1); tick(); }, time('gallery'));
+      // only moves while it's on the page (hidden entries wait) and not hovered;
+      // a GIF stays for one full play if that's longer than --gallery-time
+      timer = setTimeout(function () { if (!paused && box.isConnected) show(i + 1); tick(); },
+        Math.max(hold[i] || 0, time('gallery')));
     }
 
     if (slides.length > 1) {
