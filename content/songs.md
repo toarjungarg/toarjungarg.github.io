@@ -2,7 +2,7 @@
 # Top 10 Songs: each song's cover (in content/songs/covers/), name and artist; clicking opens it on Spotify.
 # To update: change the songs in the playlist on Spotify, run /updateSongs (it remakes this list and
 # the covers from the playlist), and change "updated" here.
-updated: "Nov 11, 2026"
+updated: "Nov 18, 2026"
 spotify_playlist: "3GnYNkBUslw50SzuKuKfJP"
 songs:
   - title: "Rechazame"
