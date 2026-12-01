@@ -1,5 +1,5 @@
 ---
-order: 2
+order: 3
 title: "CodePDF"
 summary: "A VS Code extension that views PDFs and exports C, C++ and Python files as PDFs."
 deliverable: "Published on the VS Code Marketplace"

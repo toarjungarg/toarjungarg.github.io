@@ -1,5 +1,5 @@
 ---
-order: 1
+order: 2
 title: "PulseRide"
 summary: "A mini-prototype of a small electric three-wheeled vehicle designed to stay efficient at downtown speeds."
 deliverable: "Best Prototype"

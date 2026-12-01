@@ -1,5 +1,5 @@
 ---
-order: 4
+order: 5
 title: "Deadline Tracker"
 summary: "A Chrome extension that puts Learn and Crowdmark deadlines into Google Calendar."
 deliverable: "Used daily"

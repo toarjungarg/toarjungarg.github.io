@@ -1,5 +1,5 @@
 ---
-order: 3
+order: 4
 title: "Underwater ROV"
 summary: "Led the design of a remotely operated vehicle for an underwater competition."
 deliverable: "Fastest Time"
